@@ -1,4 +1,101 @@
-     return false;
+= a2.vz * dt2;
+        a2.mesh.position.x = a2.x;
+        a2.mesh.position.z = a2.z;
+        for (const o2 of S2.units) if (!o2.dead && o2.team !== a2.team && Math.hypot(o2.x - a2.x, o2.z - a2.z) < o2.r + 0.4) {
+          hurt(o2, a2.dmg, { x: a2.x - a2.vx * 0.05, z: a2.z - a2.vz * 0.05 }, 2);
+          a2.life = 0;
+          break;
+        }
+      }
+      S2.arrows = S2.arrows.filter((a2) => {
+        if (a2.life <= 0) {
+          scene.remove(a2.mesh);
+          return false;
+        }
+        return true;
+      });
+      for (const rg of S2.rings) {
+        rg.life -= dt2;
+        const k2 = 1 - rg.life / 0.4;
+        rg.m.scale.setScalar(1 + k2 * 5);
+        rg.m.material.opacity = Math.max(0, 0.8 * (1 - k2));
+      }
+      S2.rings = S2.rings.filter((rg) => {
+        if (rg.life <= 0) {
+          scene.remove(rg.m);
+          return false;
+        }
+        return true;
+      });
+      for (const sl2 of S2.slashes) {
+        sl2.life -= dt2;
+        const kk = Math.max(0, sl2.life / 0.22);
+        sl2.m.material.opacity = kk * 0.55;
+        if (sl2.m2) sl2.m2.material.opacity = kk * 0.75;
+        const gs = 1 + (1 - kk) * 0.3;
+        sl2.g.scale.set(gs, 1, gs);
+        sl2.g.position.x = sl2.u.x;
+        sl2.g.position.z = sl2.u.z;
+      }
+      S2.slashes = S2.slashes.filter((sl2) => {
+        if (sl2.life <= 0) {
+          scene.remove(sl2.g);
+          sl2.m.geometry.dispose();
+          if (sl2.m2) sl2.m2.geometry.dispose();
+          return false;
+        }
+        return true;
+      });
+      for (const b2 of S2.bolts) b2.life -= dt2;
+      S2.bolts = S2.bolts.filter((b2) => {
+        if (b2.life <= 0) {
+          scene.remove(b2.g);
+          return false;
+        }
+        return true;
+      });
+      for (const p2 of S2.particles) {
+        p2.life -= dt2;
+        p2.vy -= 12 * dt2;
+        p2.mesh.position.x += p2.vx * dt2;
+        p2.mesh.position.y += p2.vy * dt2;
+        p2.mesh.position.z += p2.vz * dt2;
+      }
+      S2.particles = S2.particles.filter((p2) => {
+        if (p2.life <= 0 || p2.mesh.position.y < 0) {
+          scene.remove(p2.mesh);
+          return false;
+        }
+        return true;
+      });
+      for (const k2 of S2.crates || []) {
+        k2.mesh.rotation.y += dt2 * 0.6;
+        if (!player.dead && S2.mode === "play" && Math.hypot(k2.x - player.x, k2.z - player.z) < 2) {
+          k2.done = true;
+          sfx.pick();
+          const r2 = Math.random(), L2 = S2.level;
+          const pool = Object.keys(WEAPONS).filter((id2) => !WEAPONS[id2].hidden && !S2.owned.includes(id2));
+          if (r2 < 0.25 && pool.length) {
+            const id2 = pool[Math.floor(Math.random() * pool.length)];
+            S2.owned.push(id2);
+            equip(player, id2);
+            renderWeapons();
+            banner("\u0644\u0642\u064A\u062A \u0633\u0644\u0627\u062D: " + WEAPONS[id2].name);
+          } else if (r2 < 0.55) {
+            player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.4);
+            banner("\u0644\u0642\u064A\u062A \u0625\u0633\u0639\u0627\u0641\u0627\u062A");
+          } else {
+            const n2 = 20 + L2 * 4;
+            addCoins(n2);
+            banner("\u0644\u0642\u064A\u062A " + n2 + " \u0639\u0645\u0644\u0629");
+          }
+          spark(k2.x, 1, k2.z, 16766282, 14);
+        }
+      }
+      S2.crates = (S2.crates || []).filter((k2) => {
+        if (k2.done) {
+          scene.remove(k2.mesh);
+          return false;
         }
         return true;
       });
@@ -76,7 +173,8 @@
       q2("lvl").textContent = S2.level;
       { const st = Math.min(10, Math.ceil(S2.level / 2)), nb = Math.ceil((S2.level + 0.1) / 5) * 5;
         q2("tier").textContent = "الصعوبة " + "★".repeat(st) + " · الزعيم: مرحلة " + nb; }
-      vilEl.innerHTML = "\u{1F3E0} \u0627\u0644\u0642\u0631\u0648\u064A\u064A\u0646 <b>" + S2.units.filter((v) => v.villager && !v.dead).length + "/" + (S2.villTotal || 0) + "</b><br>\u{1F426}\u200D\u2B1B " + (S2.crows.length ? "\u0627\u0644\u063A\u0631\u0627\u0628 \u0648\u0635\u0644!" : "\u0627\u0644\u063A\u0631\u0627\u0628 \u0628\u0639\u062F " + Math.max(0, Math.ceil(S2.crowT)) + "\u062B");
+      { const lg = S2.units.filter((v) => !v.dead && v.team === "player" && v.faction === "corps"); S2.legN = lg.length; S2.legC = lg.filter((v) => v.champion).length; }
+      vilEl.innerHTML = "\u{1F6E1} فيلق حرس الفجر <b>" + S2.legN + "</b>" + (S2.legC ? " (\u2B50 " + S2.legC + ")" : "") + (S2.techShow > 0 ? "<br><span style=\"color:#ffd27a\">✦ تقنية: " + S2.techName + "</span>" : "") + "<br>" + "\u{1F3E0} \u0627\u0644\u0642\u0631\u0648\u064A\u064A\u0646 <b>" + S2.units.filter((v) => v.villager && !v.dead).length + "/" + (S2.villTotal || 0) + "</b><br>\u{1F426}\u200D\u2B1B " + (S2.crows.length ? "\u0627\u0644\u063A\u0631\u0627\u0628 \u0648\u0635\u0644!" : "\u0627\u0644\u063A\u0631\u0627\u0628 \u0628\u0639\u062F " + Math.max(0, Math.ceil(S2.crowT)) + "\u062B");
       q2("left").textContent = S2.spawnQueue.length + S2.units.filter((u2) => !u2.dead && u2.team === "enemy").length;
       q2("hp").style.width = clamp(player.hp / player.maxHp * 100, 0, 100) + "%";
       q2("coins").textContent = S2.coins;
