@@ -1,9 +1,9 @@
 'use strict';
-const CACHE = 'sword-arena-pwa-v2';
+const CACHE = 'sword-arena-pwa-v4-controls';
 const FILES = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
-  './13-game.g0.txt', './14-game.g1.txt', './15-game.g2.txt',
-  './16-game.g3.txt', './17-game.g4.txt', './18-game.g5.txt', './19-game.g6.txt'
+  './8-13-game.g0.txt', './9-14-game.g1.txt', './10-15-game.g2.txt',
+  './11-16-game.g3.txt', './12-17-game.g4.txt', './13-18-game.g5.txt', './14-19-game.g6.txt'
 ];
 self.addEventListener('install', event => {
   // Installation succeeds only after the complete game is saved.
