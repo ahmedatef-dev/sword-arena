@@ -13,7 +13,7 @@
 (async function(){
   var n = 7, bufs = [];
   for (var i = 0; i < n; i++) {
-    var r = await fetch('game.g' + i + '.txt');
+    var r = await fetch((13 + i) + '-game.g' + i + '.txt');
     bufs.push(await r.arrayBuffer());
   }
   var s = document.createElement('script');
