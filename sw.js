@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'sword-arena-pwa-v6-levels';
+const CACHE = 'sword-arena-pwa-v7-legion';
 const FILES = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './1-13-game.g0.txt', './2-14-game.g1.txt', './3-15-game.g2.txt',
