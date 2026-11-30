@@ -3,23 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a0c14">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>Sword Arena | تصميم: أحمد عاطف</title>
-<style>html,body{margin:0;height:100%;background:#0a0c14;overflow:hidden;color:#f4e5c3;font-family:sans-serif}#game{position:fixed;inset:0}#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px}</style>
+<style>html,body{margin:0;height:100%;background:#0a0c14;overflow:hidden;color:#f4e5c3;font-family:sans-serif}#game{position:fixed;inset:0}#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px}#install{position:fixed;left:12px;top:12px;z-index:9999;background:#f5d285;color:#16151b;border:0;border-radius:10px;padding:10px 14px;font:700 14px sans-serif;cursor:pointer}#install[hidden]{display:none}#pwa-status{position:fixed;bottom:5px;left:8px;max-width:90%;pointer-events:none;z-index:9999;font-size:11px;color:#e8d7ac;background:#0a0c14bb;border-radius:5px;padding:3px 6px}</style>
 </head>
 <body>
 <div id="game"></div>
+<button id="install" type="button" hidden>تثبيت اللعبة</button>
+<div id="pwa-status" role="status"></div>
 <div id="load">جاري التحميل...</div>
 <script>
 (async function(){
+  try {
   var n = 7, bufs = [];
   for (var i = 0; i < n; i++) {
     var r = await fetch((13 + i) + '-game.g' + i + '.txt');
+    if (!r.ok) throw new Error("game-download");
     bufs.push(await r.arrayBuffer());
   }
   var url = URL.createObjectURL(new Blob(bufs, {type: 'text/javascript'}));
   var m = await import(url);
   document.getElementById('load').remove();
   m.default.startGame(document.getElementById('game'));
+  URL.revokeObjectURL(url);
+  } catch (error) {
+    document.getElementById('load').textContent = 'تعذر تحميل اللعبة. اتصل بالإنترنت ثم أعد فتح الصفحة.';
+    console.error(error);
+  }
+})();
+</script>
+<script>
+(function () {
+  const button = document.getElementById('install');
+  const status = document.getElementById('pwa-status');
+  let installPrompt;
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    button.hidden = false;
+  });
+  button.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    button.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => {
+    button.hidden = true;
+    status.textContent = 'تم تثبيت اللعبة';
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js', {scope: './', updateViaCache: 'none'})
+      .then(() => { status.textContent = 'جاري حفظ اللعبة للعب بدون إنترنت...'; return navigator.serviceWorker.ready; })
+      .then(() => { status.textContent = 'جاهزة للعب بدون إنترنت'; setTimeout(() => { status.textContent = ''; }, 8000); })
+      .catch(() => { status.textContent = 'اللعب بدون إنترنت غير متاح حالياً'; });
+  }
 })();
 </script>
 </body>
