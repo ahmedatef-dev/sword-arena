@@ -16,11 +16,10 @@
     var r = await fetch((13 + i) + '-game.g' + i + '.txt');
     bufs.push(await r.arrayBuffer());
   }
-  var s = document.createElement('script');
-  s.textContent = await new Blob(bufs).text();
-  document.head.appendChild(s);
+  var url = URL.createObjectURL(new Blob(bufs, {type: 'text/javascript'}));
+  var m = await import(url);
   document.getElementById('load').remove();
-  G.startGame(document.getElementById('game'));
+  m.default.startGame(document.getElementById('game'));
 })();
 </script>
 </body>
