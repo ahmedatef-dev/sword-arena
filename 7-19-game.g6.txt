@@ -1,4 +1,27 @@
-ng.rotation.x = -Math.PI / 2;
+     return false;
+        }
+        return true;
+      });
+      for (const k2 of S2.pickups) {
+        k2.t += dt2;
+        k2.mesh.rotation.y += dt2 * 2;
+        k2.mesh.position.y = 0.7 + Math.sin(k2.t * 3) * 0.12;
+        if (!player.dead && Math.hypot(k2.x - player.x, k2.z - player.z) < 1.5) {
+          player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.3);
+          k2.done = true;
+          sfx.pick();
+        }
+      }
+      S2.pickups = S2.pickups.filter((k2) => {
+        if (k2.done) {
+          scene.remove(k2.mesh);
+          return false;
+        }
+        return true;
+      });
+      if (!lockRing) {
+        lockRing = new Bs(new ed(0.75, 0.95, 28), new es({ color: 16728374, transparent: true, opacity: 0.85, side: p, depthWrite: false }));
+        lockRing.rotation.x = -Math.PI / 2;
         scene.add(lockRing);
       }
       const lk = player && !player.dead && S2.mode === "play" ? nearest(player, enemiesOf(player), 16) : null;
@@ -51,6 +74,8 @@ ng.rotation.x = -Math.PI / 2;
     function updateHud() {
       if (!player) return;
       q2("lvl").textContent = S2.level;
+      { const st = Math.min(10, Math.ceil(S2.level / 2)), nb = Math.ceil((S2.level + 0.1) / 5) * 5;
+        q2("tier").textContent = "الصعوبة " + "★".repeat(st) + " · الزعيم: مرحلة " + nb; }
       vilEl.innerHTML = "\u{1F3E0} \u0627\u0644\u0642\u0631\u0648\u064A\u064A\u0646 <b>" + S2.units.filter((v) => v.villager && !v.dead).length + "/" + (S2.villTotal || 0) + "</b><br>\u{1F426}\u200D\u2B1B " + (S2.crows.length ? "\u0627\u0644\u063A\u0631\u0627\u0628 \u0648\u0635\u0644!" : "\u0627\u0644\u063A\u0631\u0627\u0628 \u0628\u0639\u062F " + Math.max(0, Math.ceil(S2.crowT)) + "\u062B");
       q2("left").textContent = S2.spawnQueue.length + S2.units.filter((u2) => !u2.dead && u2.team === "enemy").length;
       q2("hp").style.width = clamp(player.hp / player.maxHp * 100, 0, 100) + "%";
